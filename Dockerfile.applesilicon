@@ -1,0 +1,15 @@
+FROM ubuntu as builder
+
+WORKDIR /src
+RUN apt-get update&&apt-get install binutils-x86-64-linux-gnu git nasm build-essential -y
+RUN git clone https://github.com/srudyka/asmhttpd.git&&cd asmhttpd && make -f Makefile.applesilicon
+
+FROM scratch
+WORKDIR /html
+ADD ./html /html
+COPY --from=builder /src/asmhttpd/asmhttpd /
+ENTRYPOINT ["/asmhttpd", "/html"]
+EXPOSE 8080
+
+
+
